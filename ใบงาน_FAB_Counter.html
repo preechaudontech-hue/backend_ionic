@@ -1,0 +1,227 @@
+<title>ใบงาน Ionic React: ปุ่มลอย FAB เพิ่ม ลด เคลียร์ค่า</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: หน้าเดียว เลื่อนลงทีละขั้น แต่ละขั้นมี 4 ส่วน: เป้าหมาย / ภาพที่ควรเห็น / โค้ดพร้อมคำอธิบายทีละบรรทัด / ถามตอบ */
+:root{
+  --bg:#f4f6f8; --card:#ffffff; --fg:#17212b; --mu:#5b6b7a; --bd:#d9e0e7;
+  --ac:#0b6e99; --ac-soft:#e1f1f8; --ok:#1a7f4b; --ok-soft:#e2f5ea; --no:#b3261e; --no-soft:#fcebe9;
+  --code-bg:#0f1b26; --code-fg:#e6edf3; --code-hl:#ffd479;
+  --f-body:'Sarabun',system-ui,sans-serif; --f-mono:'JetBrains Mono',Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e151c; --card:#16212b; --fg:#e6edf3; --mu:#9aabba; --bd:#2a3947;
+  --ac:#5cc0ea; --ac-soft:#16303d; --ok:#5fd394; --ok-soft:#14301f; --no:#ff8f86; --no-soft:#3a1c1a;
+  --code-bg:#091219; --code-fg:#e6edf3; --code-hl:#ffd479; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e151c; --card:#16212b; --fg:#e6edf3; --mu:#9aabba; --bd:#2a3947;
+  --ac:#5cc0ea; --ac-soft:#16303d; --ok:#5fd394; --ok-soft:#14301f; --no:#ff8f86; --no-soft:#3a1c1a;
+  --code-bg:#091219; --code-fg:#e6edf3; --code-hl:#ffd479; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:19px/1.75 var(--f-body);
+  padding-block:20px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:1.7rem;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:1.3rem;margin:0;text-wrap:balance}
+h3{font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin:0 0 8px}
+p{margin:0}
+.mu{color:var(--mu)}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--ac-soft);padding:1px 6px;border-radius:4px}
+.top{display:flex;flex-direction:column;gap:8px}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.tag{align-self:flex-start;font-size:.85rem;font-weight:700;color:var(--ac);background:var(--ac-soft);padding:2px 10px;border-radius:99px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:20px;align-items:start}
+@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol.todo{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+/* โทรศัพท์จำลอง */
+.phone{width:220px;max-width:100%;margin:0 auto;border:8px solid #26313c;border-radius:30px;aspect-ratio:9/17;overflow:hidden;position:relative;background:#fff}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:12px;text-align:center;color:#111;transition:background .25s;font-family:system-ui,sans-serif}
+.screen .t28{font-size:20px}
+.screen .t24{font-size:19px;font-weight:700}
+.screen .t14{font-size:13px}
+.mbtn{background:#2a7de1;color:#fff;border:0;border-radius:4px;padding:8px 16px;font-size:14px;font-family:inherit;cursor:pointer}
+.cap{font-size:.85rem;color:var(--mu);text-align:center;margin-top:8px}
+/* โค้ด */
+.codewrap{position:relative;min-width:0}
+pre{margin:0;background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:12px 0;overflow-x:auto;font:14px/1.65 var(--f-mono)}
+pre .ln{display:block;padding:0 14px;white-space:pre;cursor:pointer;border-left:3px solid transparent}
+pre .ln:hover{background:#ffffff12}
+pre .ln.on{background:#ffd47926;border-left-color:var(--code-hl)}
+.copy{position:absolute;top:8px;right:8px;background:#ffffff1f;color:#fff;border:1px solid #ffffff55;border-radius:6px;padding:4px 12px;font:600 14px var(--f-body);cursor:pointer}
+.copy:hover{background:#ffffff33}
+.explain{background:var(--ac-soft);border-radius:8px;padding:12px 14px;min-height:3.4em}
+.explain b{color:var(--ac)}
+/* ถามตอบ */
+.q{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ac)}
+.opt.ok{background:var(--ok-soft);border-color:var(--ok)}
+.opt.no{background:var(--no-soft);border-color:var(--no)}
+.fb{font-size:.95rem;min-height:1.6em}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.name{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;width:100%;max-width:340px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:36px;height:36px;border-radius:50%;border:2px solid var(--bd);cursor:pointer}
+.sw button[aria-pressed="true"]{border-color:var(--ac);outline:2px solid var(--ac);outline-offset:2px}
+.done{display:flex;gap:10px;align-items:center;cursor:pointer}
+.done input{width:22px;height:22px}
+.warn{background:var(--no-soft);border-radius:8px;padding:10px 14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.grid2 label{display:flex;flex-direction:column;gap:4px;font-size:.95rem}
+.grid2 select,.grid2 input[type=range]{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:4px 6px;width:100%}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.95rem}
+th,td{border:1px solid var(--bd);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--ac-soft)}
+.pgbox{height:200px;display:flex;border:0 solid #333;background:pink}
+.pgbox div{background:#fff;color:#111;padding:8px 14px;border:1px solid #555;font-family:system-ui,sans-serif}
+.bad{color:var(--no)}.good{color:var(--ok)}
+a{color:var(--ac)}
+button:focus-visible,input:focus-visible,.opt:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.tb{position:absolute;top:0;left:0;right:0;background:#f8f8f8;border-bottom:1px solid #ccc;padding:8px;font-size:14px;font-weight:600}
+.screen .t24,.screen .t14{position:relative}
+.fabm{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column-reverse;align-items:center;gap:8px}
+.fabm button{width:44px;height:44px;border-radius:50%;border:0;color:#fff;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.fabm .main{background:#3880ff;width:52px;height:52px}.fabm .sub{display:none;flex-direction:column-reverse;gap:8px}.fabm.open .sub{display:flex}
+.cnt{font-size:72px;font-weight:700}
+.screen .tb{position:absolute;top:0;left:0;right:0;background:#f8f8f8;border-bottom:1px solid #ccc;padding:8px;font-size:14px;font-weight:600}
+</style>
+
+<main>
+  <div class="top">
+    <h1>ใบงาน Ionic React: ปุ่มลอย FAB เพิ่ม ลด เคลียร์ค่า</h1>
+    <p class="mu">วิชา 31901-2013 · 3 ขั้น: เริ่มโปรเจกต์ Ionic, แยกไฟล์, ทำปุ่มลอย ดูภาพที่ควรเห็น อ่านโค้ดทีละบรรทัด แล้วตอบคำถามตรวจความเข้าใจ</p>
+    <div class="bar" role="progressbar" aria-label="ความคืบหน้า" aria-valuemin="0" aria-valuemax="100"><i id="prog"></i></div>
+    <p class="mu" id="progtxt"></p>
+  </div>
+
+  <section class="card" id="prep">
+    <span class="tag">เตรียมก่อนเริ่ม</span>
+    <h2>ติดตั้งและสร้างโปรเจกต์ Ionic</h2>
+    <ol class="todo">
+      <li>ติดตั้ง <b>Node.js</b> (รุ่น LTS) และ <b>Visual Studio Code</b> เปิดเทอร์มินัลใน VS Code พิมพ์ <code>node --version</code> ต้องขึ้นเลขเวอร์ชัน</li>
+      <li>ติดตั้งเครื่องมือ Ionic: <code>npm install -g @ionic/cli</code></li>
+      <li>สร้างโปรเจกต์: <code>ionic start counter blank --type=react</code> (ถ้าถามให้สร้างบัญชี Ionic ให้ตอบ No)</li>
+      <li>เข้าโฟลเดอร์: <code>cd counter</code> แล้วรัน <code>ionic serve</code></li>
+      <li>เปิดที่อยู่ที่ขึ้นในเทอร์มินัลด้วย Chrome กด F12 แล้วเลือกโหมดจำลองอุปกรณ์ให้เห็นเป็นขนาดมือถือ</li>
+      <li>ไฟล์ที่จะแก้อยู่ใน <code>src/</code> บันทึกด้วย Ctrl+S เบราว์เซอร์จะรีโหลดเอง</li>
+    </ol>
+    <p class="mu">ห้ามปิดเทอร์มินัลที่รัน ionic serve ถ้าต้องพิมพ์คำสั่งอื่นให้เปิดเทอร์มินัลใหม่ ถ้าขึ้นข้อความผิดพลาดสีแดง ให้ถ่ายภาพหน้าจอแล้วแจ้งครู</p>
+  </section>
+
+  <div id="steps" style="display:contents"></div>
+
+  <section class="card">
+    <span class="tag">สิ่งที่ส่ง</span>
+    <h2>ส่งงานวันนี้</h2>
+    <p>1) ภาพหน้าจอเบราว์เซอร์ (โหมดจำลองมือถือ) ขณะกางปุ่มลอยและตัวเลขไม่เป็น 0 &nbsp; 2) ภาพโครงสร้างโฟลเดอร์ <code>src</code> ที่เห็นไฟล์ในโฟลเดอร์ components &nbsp; 3) ไฟล์ <code>Home.tsx</code> <code>FabCounter.tsx</code> <code>CounterBox.tsx</code> ส่งตามช่องทางที่ครูกำหนด</p>
+  </section>
+</main>
+
+<script>
+var CODE={"s1":"import { useState } from 'react';\nimport { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';\n\nconst Home: React.FC = () => {\n  const [count] = useState(0);\n\n  return (\n    <IonPage>\n      <IonHeader>\n        <IonToolbar>\n          <IonTitle>ตัวนับ</IonTitle>\n        </IonToolbar>\n      </IonHeader>\n      <IonContent>\n        <div style={{ height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>\n          <h1 style={{ fontSize: 72 }}>{count}</h1>\n        </div>\n      </IonContent>\n    </IonPage>\n  );\n};\n\nexport default Home;","s2":"import { useState } from 'react';\nimport { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';\nimport CounterBox from '../components/CounterBox';\n\nconst Home: React.FC = () => {\n  const [count] = useState(0);\n\n  return (\n    <IonPage>\n      <IonHeader>\n        <IonToolbar>\n          <IonTitle>ตัวนับ</IonTitle>\n        </IonToolbar>\n      </IonHeader>\n      <IonContent>\n        <CounterBox value={count} />\n      </IonContent>\n    </IonPage>\n  );\n};\n\nexport default Home;","s2box":"import './CounterBox.css';\n\ninterface CounterBoxProps {\n  value: number;\n}\n\nconst CounterBox: React.FC<CounterBoxProps> = ({ value }) => {\n  return (\n    <div className=\"center\">\n      <h1 className=\"count\">{value}</h1>\n    </div>\n  );\n};\n\nexport default CounterBox;","s2css":".center {\n  height: 100%;\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n\n.count {\n  font-size: 72px;\n  font-weight: bold;\n}","s3":"import { useState } from 'react';\nimport { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/react';\nimport CounterBox from '../components/CounterBox';\nimport FabCounter from '../components/FabCounter';\n\nconst Home: React.FC = () => {\n  const [count, setCount] = useState(0);\n\n  return (\n    <IonPage>\n      <IonHeader>\n        <IonToolbar>\n          <IonTitle>ตัวนับ</IonTitle>\n        </IonToolbar>\n      </IonHeader>\n      <IonContent>\n        <CounterBox value={count} />\n        <FabCounter\n          onAdd={() => setCount(count + 1)}\n          onSub={() => setCount(count - 1)}\n          onClear={() => setCount(0)}\n        />\n      </IonContent>\n    </IonPage>\n  );\n};\n\nexport default Home;","s3fab":"import { IonFab, IonFabButton, IonFabList, IonIcon } from '@ionic/react';\nimport { add, remove, refresh, apps } from 'ionicons/icons';\nimport './FabCounter.css';\n\ninterface FabCounterProps {\n  onAdd: () => void;\n  onSub: () => void;\n  onClear: () => void;\n}\n\nconst FabCounter: React.FC<FabCounterProps> = ({ onAdd, onSub, onClear }) => {\n  return (\n    <IonFab slot=\"fixed\" vertical=\"bottom\" horizontal=\"end\">\n      <IonFabButton>\n        <IonIcon icon={apps} />\n      </IonFabButton>\n      <IonFabList side=\"top\">\n        <IonFabButton color=\"success\" onClick={onAdd}>\n          <IonIcon icon={add} />\n        </IonFabButton>\n        <IonFabButton color=\"warning\" onClick={onSub}>\n          <IonIcon icon={remove} />\n        </IonFabButton>\n        <IonFabButton color=\"danger\" onClick={onClear}>\n          <IonIcon icon={refresh} />\n        </IonFabButton>\n      </IonFabList>\n    </IonFab>\n  );\n};\n\nexport default FabCounter;","s3css":"ion-fab-button {\n  --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n}"};
+var EX={"s1":{"1":"<b>useState</b> เครื่องมือเก็บ \"ข้อมูลที่เปลี่ยนได้\" ของหน้าจอ ต้อง import จาก react","2":"หยิบคอมโพเนนต์ของ Ionic มาใช้: IonPage คือหน้า, IonHeader/IonToolbar/IonTitle คือแถบหัวเรื่อง, IonContent คือพื้นที่เนื้อหา","5":"สร้างตัวแปร <b>count</b> ค่าเริ่มต้น 0 (ขั้นที่ 3 จะเพิ่ม setCount เพื่อเปลี่ยนค่า)","11":"ข้อความบนแถบหัวเรื่อง เปลี่ยนเป็นชื่ออื่นได้","15":"กล่องจัดเนื้อหากึ่งกลางด้วย Flexbox (justifyContent และ alignItems เป็น center)","16":"<b>{count}</b> วงเล็บปีกกาแทรกค่าตัวแปรลงบนหน้าจอ fontSize 72 ทำให้ตัวเลขใหญ่","23":"ส่งออก Home ให้ App.tsx เรียกใช้ ห้ามลบบรรทัดนี้"},"s2":{"3":"เรียกคอมโพเนนต์ที่แยกไว้ในไฟล์ <b>components/CounterBox.tsx</b> เข้ามา (path ขึ้นต้นด้วย ../ คือถอยออกจากโฟลเดอร์ pages)","16":"ใช้คอมโพเนนต์เหมือนแท็ก ส่งค่า count ไปให้ทาง <b>value</b> (เรียกว่า props) หน้า Home ไม่ต้องรู้ว่าตัวเลขแสดงอย่างไร"},"s2box":{"1":"เรียกไฟล์ CSS ของคอมโพเนนต์นี้ ถ้าลืมบรรทัดนี้ สไตล์จะไม่มีผล","3":"<b>interface</b> บอกว่าคอมโพเนนต์นี้รับค่าอะไรบ้าง รับ <b>value</b> ชนิดตัวเลข","7":"รับ props แล้วแกะค่า <b>{ value }</b> ออกมาใช้ได้ทันที","9":"ใช้ <b>className</b> (ไม่ใช่ class) อ้างถึงสไตล์ในไฟล์ CSS","10":"แสดงค่าที่รับมาจากหน้า Home","15":"ต้อง export เพื่อให้ไฟล์อื่น import ได้"},"s2css":{"1":"จัดเนื้อหากึ่งกลางหน้าจอ","8":"ขนาดและความหนาของตัวเลข"},"s3":{"7":"ตอนนี้มี <b>setCount</b> ฟังก์ชันสำหรับเปลี่ยนค่า count หน้าจอจะอัปเดตเองเมื่อเรียกใช้","18":"ใช้คอมโพเนนต์ปุ่มลอยที่แยกไว้ในไฟล์ใหม่ ส่งฟังก์ชัน 3 ตัวผ่าน props","19":"กดปุ่มบวก: <b>setCount(count + 1)</b> เพิ่มค่าทีละ 1","20":"กดปุ่มลบ: <b>setCount(count - 1)</b> ลดค่าทีละ 1","21":"กดปุ่มเคลียร์: <b>setCount(0)</b> ตั้งค่ากลับเป็น 0"},"s3fab":{"1":"<b>IonFab</b> ตัวยึดตำแหน่งปุ่มลอย, <b>IonFabButton</b> ตัวปุ่มกลม, <b>IonFabList</b> รายการปุ่มที่กางออกเมื่อกดปุ่มหลัก, <b>IonIcon</b> แสดงไอคอน","2":"ไอคอนจากแพ็กเกจ ionicons: add (บวก), remove (ลบ), refresh (เคลียร์), apps (ปุ่มหลัก)","6":"props ทั้ง 3 เป็นฟังก์ชันที่ไม่รับค่าและไม่คืนค่า (<b>() =&gt; void</b>) หน้า Home เป็นคนส่งเข้ามา","11":"แกะ props ออกมาเป็นตัวแปร 3 ตัว","13":"<b>slot=\"fixed\"</b> ให้ปุ่มลอยอยู่กับที่ไม่เลื่อนตามเนื้อหา <b>vertical=\"bottom\" horizontal=\"end\"</b> วางมุมล่างขวา","14":"ปุ่มหลัก กดแล้วปุ่มย่อยกางออก","17":"<b>side=\"top\"</b> ปุ่มย่อยกางขึ้นด้านบน","18":"ปุ่มเขียว กดแล้วเรียก onAdd (เพิ่มค่า)","21":"ปุ่มเหลือง กดแล้วเรียก onSub (ลดค่า)","24":"ปุ่มแดง กดแล้วเรียก onClear (เคลียร์ค่า)"},"s3css":{"1":"เลือกทุกปุ่ม FAB ให้มีเงา (ตัวแปร CSS ของ Ionic ชื่อ --box-shadow)"}};
+var STEPS=[
+{id:1,tag:'ขั้นที่ 1',title:'Start Ionic: สร้างโปรเจกต์และแสดงตัวเลข',
+ goal:'สร้างโปรเจกต์ Ionic React ใหม่ รันดูผลบนเบราว์เซอร์ และแสดงตัวเลข 0 กลางหน้าจอ',
+ todo:['ทำตามกรอบ "เตรียมก่อนเริ่ม" ด้านบนจนเห็นหน้า Blank บนเบราว์เซอร์','เปิดไฟล์ src/pages/Home.tsx ลบโค้ดเดิมทั้งหมด (Ctrl+A) แล้ววางโค้ดขั้นที่ 1','บันทึก (Ctrl+S) ดูที่เบราว์เซอร์ ต้องเห็นเลข 0 กลางหน้าจอ'],
+ mock:'cnt',files:[{name:'src/pages/Home.tsx',code:CODE.s1,ex:EX.s1}],
+ qs:[
+  {q:'คำสั่งใดใช้สร้างโปรเจกต์ Ionic React ใหม่',o:['ionic start counter blank --type=react','npm install counter','ionic serve counter'],a:0,why:'ionic start ตามด้วยชื่อโปรเจกต์ แม่แบบ (blank) และ --type=react เพื่อเลือกใช้ React'},
+  {q:'คำสั่งใดใช้เปิดดูแอปบนเบราว์เซอร์ (ต้องรันในโฟลเดอร์โปรเจกต์)',o:['ionic serve','ionic start','npm uninstall'],a:0,why:'ionic serve เปิดเซิร์ฟเวอร์ทดสอบ และรีโหลดหน้าให้เองเมื่อบันทึกไฟล์'}]},
+
+{id:2,tag:'ขั้นที่ 2',title:'แยกไฟล์: คอมโพเนนต์และไฟล์ CSS',
+ goal:'แยกส่วนแสดงตัวเลขออกเป็นคอมโพเนนต์ CounterBox พร้อมไฟล์ CSS ของมันเอง แล้วเรียกกลับมาใช้ในหน้า Home',
+ todo:['สร้างโฟลเดอร์ src/components แล้วสร้างไฟล์ CounterBox.tsx และ CounterBox.css วางโค้ดตามที่ให้','แก้ src/pages/Home.tsx ให้เป็นโค้ดขั้นที่ 2','บันทึกทุกไฟล์ ผลบนหน้าจอต้องเหมือนขั้นที่ 1 (เลข 0 กลางจอ) เพราะเป็นการจัดไฟล์ใหม่เท่านั้น'],
+ mock:'cnt',files:[{name:'src/pages/Home.tsx',code:CODE.s2,ex:EX.s2},{name:'src/components/CounterBox.tsx',code:CODE.s2box,ex:EX.s2box},{name:'src/components/CounterBox.css',code:CODE.s2css,ex:EX.s2css}],
+ qs:[
+  {q:"ถ้าลืมบรรทัด import './CounterBox.css' ใน CounterBox.tsx จะเกิดอะไรขึ้น",o:['แอปพัง ใช้ไม่ได้','สไตล์ใน CounterBox.css ไม่มีผล ตัวเลขไม่อยู่กลางจอ','ไม่มีอะไรเปลี่ยน'],a:1,why:'ไฟล์ CSS ต้องถูกเรียกเข้ามาด้วย import จึงมีผล'},
+  {q:'ข้อดีของการแยกคอมโพเนนต์เป็นไฟล์ของตัวเองคือข้อใด',o:['Home.tsx สั้นลง และนำคอมโพเนนต์ไปใช้ซ้ำในหน้าอื่นได้','แอปทำงานเร็วขึ้นสองเท่า','ไม่ต้องเขียน import'],a:0,why:'แยกหน้าที่ชัดเจน อ่านและแก้ง่าย ใช้ซ้ำได้'}]},
+
+{id:3,tag:'ขั้นที่ 3',title:'ปุ่มลอย FAB: เพิ่มค่า ลดค่า และเคลียร์ค่า',
+ goal:'เพิ่มปุ่มลอยมุมล่างขวา กดแล้วกางปุ่ม + (เพิ่ม) − (ลด) และ รีเซ็ต (เคลียร์เป็น 0)',
+ todo:['สร้างไฟล์ src/components/FabCounter.tsx และ FabCounter.css วางโค้ดตามที่ให้','แก้ src/pages/Home.tsx เป็นโค้ดขั้นที่ 3 (เพิ่ม setCount และเรียก FabCounter)','บันทึกทุกไฟล์ กดปุ่มกลมมุมล่างขวา แล้วลองกดบวก ลบ เคลียร์','ลองกดปุ่มลบหลาย ๆ ครั้งจนค่าติดลบ แล้วสังเกตผล'],
+ mock:'fab',files:[{name:'src/pages/Home.tsx',code:CODE.s3,ex:EX.s3},{name:'src/components/FabCounter.tsx',code:CODE.s3fab,ex:EX.s3fab},{name:'src/components/FabCounter.css',code:CODE.s3css,ex:EX.s3css}],
+ qs:[
+  {q:'ปุ่มเคลียร์ค่าเรียก setCount ด้วยค่าใด',o:['setCount(0)','setCount(count)','setCount(1)'],a:0,why:'ตั้งค่ากลับเป็น 0'},
+  {q:'FabCounter บอกหน้า Home ว่าปุ่มถูกกดได้อย่างไร',o:['เรียกฟังก์ชันที่ได้รับทาง props (onAdd onSub onClear)','แก้ตัวแปร count โดยตรง','ใช้ class แทน className'],a:0,why:'ข้อมูล count อยู่ที่ Home คอมโพเนนต์ลูกจึงเรียกฟังก์ชันที่แม่ส่งมา'}]}
+];
+
+var KEY='ws-fab-counter-31901-2013';
+var S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+var COLORS=['lightblue','pink','gold','lightgreen','white'];
+var host=document.getElementById('steps');
+
+STEPS.forEach(function(st){
+  var filesHtml=st.files.map(function(f,fi){
+    var lines=f.code.split('\n');
+    var pre=lines.map(function(l,i){return '<span class="ln" data-i="'+(i+1)+'" tabindex="0">'+(esc(l)||' ')+'</span>'}).join('');
+    return '<div class="file" data-f="'+fi+'" style="min-width:0"><h3 style="text-transform:none;letter-spacing:0;font-size:.9rem">ไฟล์ <code>'+f.name+'</code> (แตะที่บรรทัดเพื่ออ่านคำอธิบาย)</h3><div class="codewrap"><button class="copy" type="button">คัดลอก</button><pre>'+pre+'</pre></div><div class="explain" style="margin-top:10px" aria-live="polite">แตะบรรทัดโค้ดด้านบน เพื่อดูว่าบรรทัดนั้นทำอะไร</div></div>';
+  }).join('');
+  var mock='';
+  if(st.mock==='cnt')mock='<div class="screen" style="background:#fff"><div class="tb">ตัวนับ</div><div class="cnt">0</div></div>';
+  if(st.mock==='fab')mock='<div class="screen" style="background:#fff"><div class="tb">ตัวนับ</div><div class="cnt fv">0</div><div class="fabm"><button class="main" type="button" aria-label="เปิดปุ่ม">&#9776;</button><div class="sub"><button class="a" type="button" style="background:#2dd36f" aria-label="เพิ่ม">+</button><button class="s" type="button" style="background:#ffc409" aria-label="ลด">&minus;</button><button class="c" type="button" style="background:#eb445a" aria-label="เคลียร์">&#8635;</button></div></div></div>';
+  var ctrl='';
+  var qs=st.qs.map(function(q,qi){return '<div class="q" data-q="'+qi+'"><p><b>'+(qi+1)+'.</b> '+esc(q.q)+'</p>'+q.o.map(function(o,oi){return '<button type="button" class="opt" data-o="'+oi+'">'+esc(o)+'</button>'}).join('')+'<p class="fb" aria-live="polite"></p></div>'}).join('');
+  var sec=document.createElement('section');sec.className='card';sec.id='s'+st.id;
+  sec.innerHTML='<span class="tag">'+st.tag+'</span><h2>'+st.title+'</h2><p>เป้าหมาย: '+st.goal+'</p>'
+   +'<div><h3>ลงมือทำ</h3><ol class="todo">'+st.todo.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ol></div>'
+   +'<div class="cols"><div style="min-width:0;display:flex;flex-direction:column;gap:16px">'+filesHtml+'</div>'
+   +'<div><h3>ภาพที่ควรเห็น</h3><div class="phone">'+mock+'</div>'+ctrl+'<p class="cap">ภาพจำลอง ผลจริงบนเบราว์เซอร์อาจต่างเล็กน้อย</p></div></div>'
+   
+   +'<div><h3>ตรวจความเข้าใจ</h3><div style="display:flex;flex-direction:column;gap:16px">'+qs+'</div></div>'
+   +'<label class="done"><input type="checkbox" class="dn"> <span>ทำขั้นนี้ครบแล้ว และเห็นผลบนเบราว์เซอร์แล้ว</span></label>';
+  host.appendChild(sec);
+
+  sec.querySelectorAll('.file').forEach(function(fel){
+    var f=st.files[+fel.dataset.f];
+    fel.querySelector('.copy').onclick=function(){var b=this;
+      function ok(){b.textContent='คัดลอกแล้ว';setTimeout(function(){b.textContent='คัดลอก'},1500)}
+      function fb(){var r=document.createRange();r.selectNodeContents(fel.querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='เลือกแล้ว กด Ctrl+C'}
+      try{navigator.clipboard.writeText(f.code).then(ok,fb)}catch(e){fb()}};
+    var exp=fel.querySelector('.explain');
+    fel.querySelectorAll('.ln').forEach(function(el){
+      function show(){fel.querySelectorAll('.ln.on').forEach(function(x){x.classList.remove('on')});el.classList.add('on');
+        var i=+el.dataset.i;exp.innerHTML='<b>บรรทัด '+i+':</b> '+(f.ex[i]||'ส่วนเดิมหรือบรรทัดว่าง ไม่ต้องแก้')}
+      el.onclick=show;el.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}}});
+  });
+  var fm=sec.querySelector('.fabm');
+  if(fm){var v=0,fv=sec.querySelector('.fv');function sh(){fv.textContent=v}
+    fm.querySelector('.main').onclick=function(){fm.classList.toggle('open')};
+    fm.querySelector('.a').onclick=function(){v++;sh()};fm.querySelector('.s').onclick=function(){v--;sh()};fm.querySelector('.c').onclick=function(){v=0;sh()}}
+  var inp=sec.querySelector('.name');
+  if(inp)inp.oninput=function(){sec.querySelectorAll('.nm').forEach(function(n){n.textContent=inp.value||'ชื่อของฉัน'})};
+  sec.querySelectorAll('.sw button').forEach(function(b){b.onclick=function(){
+    sec.querySelector('.bgm').style.background=b.dataset.c;
+    sec.querySelectorAll('.sw button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
+  var mb=sec.querySelector('.mbtn');
+  if(mb){var idx=0;mb.onclick=function(){idx=(idx+1)%COLORS.length;sec.querySelector('.bgm').style.background=COLORS[idx]}}
+  sec.querySelectorAll('.q').forEach(function(qel){var q=st.qs[+qel.dataset.q];
+    qel.querySelectorAll('.opt').forEach(function(ob){ob.onclick=function(){
+      var pick=+ob.dataset.o,fb=qel.querySelector('.fb');
+      qel.querySelectorAll('.opt').forEach(function(x){x.classList.remove('ok','no')});
+      if(pick===q.a){ob.classList.add('ok');fb.className='fb ok';fb.textContent='ถูกต้อง '+q.why;S['q'+st.id+'_'+qel.dataset.q]=1}
+      else{ob.classList.add('no');fb.className='fb no';fb.textContent='ยังไม่ถูก ลองอ่านโค้ดอีกครั้งแล้วเลือกใหม่';}
+      save();upd()}})});
+  var dn=sec.querySelector('.dn');dn.checked=!!S['d'+st.id];
+  dn.onchange=function(){S['d'+st.id]=dn.checked;save();upd()};
+});
+STEPS.forEach(function(st){st.qs.forEach(function(q,qi){if(S['q'+st.id+'_'+qi]){
+  var qel=document.querySelector('#s'+st.id+' .q[data-q="'+qi+'"]');
+  qel.querySelectorAll('.opt')[q.a].classList.add('ok');var fb=qel.querySelector('.fb');fb.className='fb ok';fb.textContent='ถูกต้อง '+q.why}})});
+function upd(){
+  var done=STEPS.filter(function(s){return S['d'+s.id]}).length;
+  var qd=0,qt=0;STEPS.forEach(function(s){s.qs.forEach(function(q,i){qt++;if(S['q'+s.id+'_'+i])qd++})});
+  var pct=Math.round((done+qd/qt)/(STEPS.length+1)*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.querySelector('.bar').setAttribute('aria-valuenow',pct);
+  document.getElementById('progtxt').textContent='ทำครบแล้ว '+done+' จาก '+STEPS.length+' ขั้น · ตอบถูก '+qd+' จาก '+qt+' ข้อ (บันทึกในเครื่องนี้)';
+}
+document.getElementById('s1').after(document.getElementById('stylecard'));
+upd();
+</script>

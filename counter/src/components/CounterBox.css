@@ -1,0 +1,11 @@
+.center {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.count {
+  font-size: 72px;
+  font-weight: bold;
+}
